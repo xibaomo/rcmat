@@ -1,0 +1,23 @@
+function [nx, ny] = generate_normal_field(epsilon_map_)
+    % 1. ?? Sobel ??
+    h_x = [ -1, 0, 1; -2, 0, 2; -1, 0, 1 ] / 8;
+    h_y = [ -1, -2, -1; 0, 0, 0; 1, 2, 1 ] / 8;
+
+    epsilon_map = abs(epsilon_map_);
+    % 2. ??????? (Circular Padding)
+    % 'circular' ????? RCWA ????????
+    gx = imfilter(epsilon_map, h_x, 'circular');
+    gy = imfilter(epsilon_map, h_y, 'circular');
+
+    % 3. ????????
+    mag = sqrt(gx.^2 + gy.^2);
+    eps_stab = 1e-12; 
+    
+    nx = gx ./ (mag + eps_stab);
+    ny = gy ./ (mag + eps_stab);
+    
+    % 4. ???????? (???0???)
+    % ??????????????????????? 0
+    nx(mag < eps_stab) = 0;
+    ny(mag < eps_stab) = 0;
+end
